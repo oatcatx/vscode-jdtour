@@ -1,0 +1,8 @@
+<plugin>
+  <extension point="org.eclipse.jdt.ls.core.delegateCommandHandler">
+    <delegateCommandHandler class="jdtour.Handler">
+      <command id="jdtour.configure"/>
+      <command id="jdtour.status"/>
+    </delegateCommandHandler>
+  </extension>
+</plugin>

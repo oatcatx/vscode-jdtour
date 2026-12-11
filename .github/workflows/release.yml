@@ -1,0 +1,67 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+
+      - name: Download Eclipse JDT.LS plugins for compilation
+        env:
+          JDTLS_URL: https://download.eclipse.org/jdtls/snapshots/jdt-language-server-latest.tar.gz
+        run: |
+          mkdir -p /tmp/jdtls
+          curl -fsSL "$JDTLS_URL" | tar -xz -C /tmp/jdtls
+
+      - name: Build JAR and package VSIX
+        run: bash build.sh /tmp/jdtls
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jdtour-vsix
+          path: '*.vsix'
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: '*.vsix'
+
+      - name: Publish to Visual Studio Marketplace
+        if: startsWith(github.ref, 'refs/tags/v') && env.VSCE_PAT != ''
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx vsce publish --packagePath "$(ls *.vsix | head -1)" -p "$VSCE_PAT"
+
+      - name: Publish to Open VSX Registry
+        if: startsWith(github.ref, 'refs/tags/v') && env.OVSX_PAT != ''
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx ovsx publish "$(ls *.vsix | head -1)" -p "$OVSX_PAT"
