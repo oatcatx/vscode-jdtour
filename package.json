@@ -1,7 +1,7 @@
 {
   "name": "jdtour",
   "displayName": "JDTour",
-  "description": "Mvnin' JDT build output out of Maven's target/ via Eclipse linked folders.",
+  "description": "Mvnin' JDT build output out of target/",
   "version": "1.0.0",
   "publisher": "oatcat",
   "license": "MIT",

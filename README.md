@@ -1,12 +1,12 @@
 # JDTour
 
-Mvnin' JDT build output out of Maven's `target/` via Eclipse linked folders.
+Redirect Eclipse JDT's Java build output out of Maven's `target/` into VS Code workspace storage via linked folders.
 
 ## Why JDTour?
 
 When developing Maven projects in VS Code with **Language Support for Java™ by Red Hat (`redhat.java`)**, Eclipse JDT's background `java.autobuild` compiles `.class` files into the same `target/` directory used by CLI `mvn` commands. Running `mvn clean compile` / `mvn package` in the terminal often conflicts with JDT.LS and triggers false compilation errors in the Problems panel.
 
-**JDTour** automatically detours JDT's build output to VS Code's external workspace storage (`storageUri`) using Eclipse linked folders:
+**JDTour** keeps JDT and Maven out of each other's way:
 
 - **Zero repository pollution**: no extra output folders are created in your Git working tree (no `.gitignore` edits required).
 - **Automatic & persistent**: applies on startup and automatically re-applies after Maven project imports or `pom.xml` classpath updates.
